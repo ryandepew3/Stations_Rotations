@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Stations</title>
+<style>
+  :root{
+    --bg:#74AADB; --navy:#1D2D54; --card:#FFFFFF;
+    --blue:#1A64CC; --green:#0F9B52; --orange:#F05500; --purple:#7E1AAA;
+    --ink:#1D2D54; --muted:#7A8CA0; --line:#DDE7F1;
+    --shadow:0 4px 14px rgba(0,0,0,.18);
+    --display:'Trebuchet MS','Segoe UI',system-ui,sans-serif;
+    --body:'Calibri','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:var(--bg); font-family:var(--body); color:var(--ink);
+    padding:clamp(14px,2.5vw,30px); min-height:100%;
+  }
+
+  /* ---- header ---- */
+  header{
+    display:flex; align-items:center; gap:18px;
+    background:var(--navy); border-radius:20px; padding:16px 24px;
+    box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .badge{
+    flex:none; width:58px; height:58px; border-radius:50%;
+    background:var(--green); display:grid; place-items:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.25);
+  }
+  .badge svg{display:block;}
+  .titles{flex:1; min-width:0;}
+  .eyebrow{font-size:14px; letter-spacing:2px; color:#AEC3D6; text-transform:uppercase; font-weight:bold;}
+  h1{font-family:var(--display); color:#fff; margin:2px 0 0; font-size:clamp(26px,3.4vw,40px); line-height:1;}
+  #date{color:#AEC3D6; font-size:clamp(14px,1.5vw,18px); text-align:right; font-weight:bold; white-space:nowrap;}
+
+  /* ---- table ---- */
+  .board{
+    background:rgba(255,255,255,.16); border-radius:20px;
+    padding:clamp(10px,1.4vw,18px); box-shadow:var(--shadow);
+  }
+  .row{
+    display:grid;
+    grid-template-columns:96px 1.05fr 1.05fr 1.05fr 1.5fr;
+    gap:clamp(10px,1.2vw,16px); align-items:stretch;
+    padding:0 clamp(10px,1.3vw,16px);
+  }
+  .colhead{ padding:6px 6px 12px; }
+  .colhead .lab{
+    font-family:var(--display); font-weight:bold; font-size:clamp(15px,1.7vw,20px);
+    color:#fff; letter-spacing:.5px;
+  }
+  .colhead .hint{ font-size:clamp(16px,1.7vw,20px); color:#EAF2FB; margin-top:2px; font-weight:bold; }
+  .colhead.where .lab{ border-bottom:4px solid var(--blue); padding-bottom:4px; display:inline-block;}
+  .colhead.who   .lab{ border-bottom:4px solid var(--green);padding-bottom:4px; display:inline-block;}
+  .colhead.what  .lab{ border-bottom:4px solid var(--orange);padding-bottom:4px;display:inline-block;}
+
+  .card{
+    display:contents;
+  }
+  .rowcard{
+    display:grid;
+    grid-template-columns:96px 1.05fr 1.05fr 1.05fr 1.5fr;
+    gap:clamp(10px,1.2vw,16px);
+    background:var(--card); border-radius:16px; padding:clamp(10px,1.3vw,16px);
+    box-shadow:var(--shadow); margin-bottom:clamp(10px,1.3vw,15px);
+    align-items:center;
+  }
+  .rowcard:last-child{margin-bottom:0;}
+
+  /* photo */
+  .photo{
+    position:relative; width:84px; height:84px; border-radius:50%;
+    background:#EAF0F6; border:3px dashed #B9CBDD;
+    display:grid; place-items:center; cursor:pointer; overflow:hidden;
+    justify-self:center;
+  }
+  .photo.filled{border:3px solid var(--navy); background:#000;}
+  .photo img{width:100%; height:100%; object-fit:cover;}
+  .photo .ph{ text-align:center; color:var(--muted); font-size:12px; font-weight:bold; line-height:1.15;}
+  .photo .ph b{font-size:20px; display:block;}
+  .photo .rm{
+    position:absolute; top:0; right:0; width:26px; height:26px; border-radius:50%;
+    background:var(--navy); color:#fff; border:2px solid #fff; display:none;
+    align-items:center; justify-content:center; font-size:16px; cursor:pointer; line-height:1;
+  }
+  .photo.filled .rm{display:flex;}
+
+  /* editable cells */
+  .name{
+    font-family:var(--display); font-weight:bold; font-size:clamp(20px,2.1vw,26px);
+    color:var(--navy);
+  }
+  .cell{
+    min-height:60px; border-radius:12px; background:#F4F8FC; border:2px solid var(--line);
+    padding:10px 12px; font-size:clamp(17px,1.8vw,21px); color:var(--ink);
+    display:flex; align-items:center; cursor:text; transition:border-color .12s, box-shadow .12s;
+    word-break:break-word;
+  }
+  .cell:empty:before{ content:attr(data-ph); color:#9FB0C2; }
+  .cell:focus{ outline:none; }
+  .where.cell:focus{ border-color:var(--blue);  box-shadow:0 0 0 3px rgba(26,100,204,.22); }
+  .who.cell:focus{   border-color:var(--green); box-shadow:0 0 0 3px rgba(15,155,82,.22); }
+  .what.cell:focus{  border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,85,0,.20); }
+  .where.cell{border-left:5px solid var(--blue);}
+  .who.cell{border-left:5px solid var(--green);}
+  .what.cell{border-left:5px solid var(--orange);}
+
+  /* footer */
+  .foot{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-top:18px; flex-wrap:wrap;
+  }
+  .hinttext{ color:var(--navy); font-weight:bold; font-size:15px; opacity:.9; }
+  button.clear{
+    font-family:var(--body); font-weight:bold; font-size:15px; color:var(--navy);
+    background:#fff; border:2px solid var(--navy); border-radius:999px;
+    padding:9px 18px; cursor:pointer; box-shadow:var(--shadow);
+  }
+  button.clear:hover{ background:#F0F5FA; }
+  button.clear:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+  @media (max-width:820px){
+    .row{display:none;}
+    .rowcard{ grid-template-columns:64px 1fr; grid-auto-rows:auto; row-gap:10px; }
+    .photo{width:64px;height:64px;}
+    .name{grid-column:2;}
+    .cell{grid-column:1 / -1;}
+    .cell:before{ font-weight:bold; color:var(--muted); margin-right:8px; }
+    .where.cell:before{content:"Where:";}
+    .who.cell:before{content:"Who:";}
+    .what.cell:before{content:"What:";}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;} }
+</style>
+</head>
+<body>
+  <header>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 19c0-3 2.5-5.5 5.5-5.5S13.5 16 13.5 19H2.5z"/><path d="M10.5 19c0-3 2.5-5.5 5.5-5.5S21.5 16 21.5 19h-11z"/></svg>
+    </div>
+    <div class="titles">
+      <div class="eyebrow">Rotations</div>
+      <h1>Stations</h1>
+    </div>
+    <div id="date"></div>
+  </header>
+
+  <div class="board" id="board">
+    <div class="row" id="colheads">
+      <div></div>
+      <div class="colhead"><span class="lab">Student</span></div>
+      <div class="colhead where"><span class="lab">Where</span><div class="hint">Station</div></div>
+      <div class="colhead who"><span class="lab">Who</span><div class="hint">Staff</div></div>
+      <div class="colhead what"><span class="lab">What</span><div class="hint">Task</div></div>
+    </div>
+    <div id="rows"></div>
+  </div>
+
+  <div class="foot">
+    <div class="hinttext">Tap any box to type · tap a photo to add one</div>
+    <button class="clear" id="clearBtn">Clear assignments</button>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" style="display:none">
+
+<script>
+(function(){
+  const KEY='stations_v1';
+  const DEFAULT_NAMES=['Sihan','Rowan','Shane','Lionel','Drew'];
+
+  function load(){
+    try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.students)&&s.students.length) return s; }catch(e){}
+    return {students: DEFAULT_NAMES.map(n=>({name:n,photo:'',station:'',staff:'',task:''}))};
+  }
+  let state=load();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+  // date
+  document.getElementById('date').textContent =
+    new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+
+  const rowsEl=document.getElementById('rows');
+  const fileInput=document.getElementById('fileInput');
+  let photoTarget=null;
+
+  function cell(cls,val,ph,onEdit){
+    const d=document.createElement('div');
+    d.className='cell '+cls; d.contentEditable='true'; d.setAttribute('data-ph',ph);
+    d.textContent=val||'';
+    d.addEventListener('input',()=>onEdit(d.textContent));
+    return d;
+  }
+
+  function render(){
+    rowsEl.innerHTML='';
+    state.students.forEach((st,i)=>{
+      const card=document.createElement('div'); card.className='rowcard';
+
+      // photo
+      const ph=document.createElement('div'); ph.className='photo'+(st.photo?' filled':'');
+      ph.tabIndex=0;
+      if(st.photo){
+        const img=document.createElement('img'); img.src=st.photo; img.alt=st.name; ph.appendChild(img);
+        const rm=document.createElement('div'); rm.className='rm'; rm.textContent='×'; rm.title='Remove photo';
+        rm.addEventListener('click',e=>{e.stopPropagation(); st.photo=''; save(); render();});
+        ph.appendChild(rm);
+      }else{
+        const p=document.createElement('div'); p.className='ph'; p.innerHTML='<b>＋</b>Photo'; ph.appendChild(p);
+      }
+      const openPicker=()=>{ photoTarget=i; fileInput.value=''; fileInput.click(); };
+      ph.addEventListener('click',openPicker);
+      ph.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault(); openPicker();} });
+      card.appendChild(ph);
+
+      // name (editable)
+      const nm=document.createElement('div'); nm.className='name'; nm.contentEditable='true'; nm.textContent=st.name;
+      nm.addEventListener('input',()=>{ st.name=nm.textContent; save(); });
+      card.appendChild(nm);
+
+      card.appendChild(cell('where',st.station,'Station A…',v=>{st.station=v;save();}));
+      card.appendChild(cell('who',  st.staff,  'Add staff…', v=>{st.staff=v;  save();}));
+      card.appendChild(cell('what', st.task,   'Add task…',  v=>{st.task=v;   save();}));
+
+      rowsEl.appendChild(card);
+    });
+  }
+
+  fileInput.addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f||photoTarget===null) return;
+    const r=new FileReader();
+    r.onload=()=>{ state.students[photoTarget].photo=r.result; save(); render(); };
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click',()=>{
+    if(!confirm('Clear the Where / Who / What boxes for every student? Names and photos stay.')) return;
+    state.students.forEach(s=>{ s.station=''; s.staff=''; s.task=''; });
+    save(); render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
